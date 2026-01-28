@@ -1,0 +1,3 @@
+# BattlefrontShader
+
+This is a pixel shader for Star Wars Battlefront 2015 which can be installed via ReShade. By mapping colors used for various objects in the game to those from photos of the same objects from the Star Wars set via linear regression, it regrades the game's color and lighting to be more photorealistic. This shader works best on maps set on Endor, particularly "Forest Moon of Endor", but should work on all maps in the game. The utility `pixel_helper.htm` is also included which can be used to quickly grab lists of color pairs which can be used to recalculate the linear regression.

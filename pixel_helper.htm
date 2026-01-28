@@ -1,0 +1,85 @@
+<html>
+  <head>
+    <script>
+      function findPos(obj) {
+          var curleft = 0, curtop = 0;
+          if (obj.offsetParent) {
+              do {
+                  curleft += obj.offsetLeft;
+                  curtop += obj.offsetTop;
+              } while (obj = obj.offsetParent);
+              return { x: curleft, y: curtop };
+          }
+          return undefined;
+      }
+      var pick_img = function(e) {
+        var fr = new FileReader();
+        fr.onload = function(fe) {
+          var im = new Image();
+        im.onload = function() {
+          var cvs;
+          if(e.id == 'lfile'){ cvs = document.querySelector('#lcanvas'); }
+          if(e.id == 'rfile'){ cvs = document.querySelector('#rcanvas'); }
+          var cxt = cvs.getContext('2d');
+          cvs.width = im.width;
+          cvs.height = im.height;
+          cxt.drawImage(im,0,0);
+        };
+        im.src = fe.target.result;
+        };
+        fr.readAsDataURL(e.files[0]);
+      };
+
+      var pick_pixel = function(e) {
+        var pos = findPos(e.target);
+        var x = e.pageX - pos.x;
+        var y = e.pageY - pos.y;
+        var d = e.target.getContext('2d').getImageData(x, y, 1, 1).data;
+        if(e.target.id == 'lcanvas') {
+          document.querySelector('#lprev').style.backgroundColor = 'RGB('+d[0]+','+d[1]+','+d[2]+')';
+          window.lcolor = d;
+        };
+        if(e.target.id == 'rcanvas') {
+          document.querySelector('#rprev').style.backgroundColor = 'RGB('+d[0]+','+d[1]+','+d[2]+')';
+          window.rcolor = d;
+        };
+      };
+
+      var append = function() {
+        document.querySelector('#rtxt').value += '{'+window.lcolor[0]+','+window.rcolor[0]+'} ';
+        document.querySelector('#gtxt').value += '{'+window.lcolor[1]+','+window.rcolor[1]+'} ';
+        document.querySelector('#btxt').value += '{'+window.lcolor[2]+','+window.rcolor[2]+'} ';
+      };
+    </script>
+    <style>
+      .prev {
+        width: 50px;
+        height: 50px;
+        border: 1px solid black;
+        display: inline-block;
+        float: center;
+      }
+
+      .mg {
+        margin: 10px;
+        display: inline-block;
+        float: center;
+      }
+    </style>
+  </head>
+  <body>
+    <center>
+      <h1>Helper</h1><br>
+      Left: <input type='file' id='lfile' class = 'mg' onchange='pick_img(this)'>
+      Right: <input type='file' id='rfile' class = 'mg' onchange='pick_img(this)'><br><br>
+      <canvas id='lcanvas' class = 'mg' onclick='pick_pixel(event)'></canvas>
+      <canvas id='rcanvas' class = 'mg' onclick='pick_pixel(event)'></canvas><br><br>
+      <div class='prev' id='lprev'></div>
+      <div class='prev' id='rprev'></div><br><br>
+      R: <input type='text' id='rtxt'><br>
+      G: <input type='text' id='gtxt'><br>
+      B: <input type='text' id='btxt'><br><br>
+      <input type='button' value='Append' onclick='append()'>
+    </center>
+  </body>
+</html>
